@@ -1,108 +1,96 @@
-# Despliegue de ThingsBoard PE con Docker en Ubuntu
+# Despliegue de ThingsBoard Community Edition (CE) con Docker en Ubuntu
 
-Este repositorio contiene los scripts necesarios para instalar Docker en Ubuntu y desplegar ThingsBoard PE mediante Docker Compose.
+Este documento describe el procedimiento para instalar Docker en Ubuntu y desplegar **ThingsBoard Community Edition (CE)** mediante Docker Compose.
 
-## Contenido del directorio
+El proceso se divide en dos etapas:
 
-La estructura esperada de archivos es la siguiente:
+1. Instalación o validación de Docker mediante el script `install-docker.sh`.
+2. Despliegue de ThingsBoard CE utilizando Docker Compose.
 
-```bash
-thingsboard/
+---
+
+# Contenido del directorio
+
+La estructura esperada del proyecto es la siguiente:
+
+```text
+thingsboard-ce-deploy/
 ├── docker-compose.yml
 ├── install-docker.sh
-├── start-thingsboard.sh
 └── README.md
 ```
 
-> Importante: el archivo `docker-compose.yml` debe estar en la misma carpeta que los scripts.
+> **Importante:** el archivo `docker-compose.yml` debe encontrarse en la misma carpeta donde se ejecutarán los comandos de Docker Compose.
 
-## Requisitos previos
+---
 
-Antes de ejecutar los scripts, asegúrese de contar con:
+# Requisitos previos
 
-* Una máquina con Ubuntu.
+Antes de iniciar el despliegue, verifique que dispone de:
+
+* Ubuntu (22.04 LTS o superior recomendado).
 * Acceso a una terminal.
 * Usuario con permisos de `sudo`.
-* Conexión a internet.
-* Archivo `docker-compose.yml` correctamente configurado.
-* Servicio `thingsboard-pe` definido dentro del archivo `docker-compose.yml`.
+* Conexión a Internet.
+* Archivo `docker-compose.yml`.
+* Docker Compose V2 (instalado automáticamente mediante el script).
 
-Docker recomienda instalar Docker Engine en Ubuntu desde su repositorio oficial de paquetes `apt`, incluyendo el plugin moderno de Docker Compose, el cual se ejecuta con el comando `docker compose`.
+---
 
-## Archivos incluidos
+# Archivo incluido
 
-### `install-docker.sh`
+## `install-docker.sh`
 
-Este script valida si Docker ya está instalado en el sistema.
+Este script realiza automáticamente las siguientes tareas:
 
-Si Docker ya existe, omite la instalación y solo valida que el servicio esté activo.
+* Verifica si Docker ya está instalado.
+* Instala Docker únicamente si es necesario.
+* Instala Docker Compose V2.
+* Habilita el servicio Docker para iniciarse automáticamente con el sistema.
+* Inicia el servicio Docker.
+* Verifica que Docker y Docker Compose funcionen correctamente.
 
-Si Docker no está instalado, realiza la instalación de:
+---
 
-```bash
-docker-ce
-docker-ce-cli
-containerd.io
-docker-buildx-plugin
-docker-compose-plugin
-```
+# Paso 1. Ingresar al directorio del proyecto
 
-Además, habilita Docker para que se inicie automáticamente con el sistema.
-
-### `start-thingsboard.sh`
-
-Este script realiza el despliegue de ThingsBoard PE usando Docker Compose.
-
-Ejecuta los siguientes comandos:
+Desde una terminal:
 
 ```bash
-docker compose run --rm -e INSTALL_TB=true thingsboard-pe
-docker compose up -d
-```
-
-El script trabaja directamente desde la carpeta donde se encuentra ubicado, por lo que no es necesario ingresar manualmente a una carpeta adicional.
-
-## Paso 1: Ubicarse en la carpeta del proyecto
-
-Desde la terminal, ingrese a la carpeta donde se encuentran los archivos:
-
-```bash
-cd /ruta/del/proyecto/thingsboard
+cd /ruta/del/proyecto/thingsboard-ce-deploy
 ```
 
 Ejemplo:
 
 ```bash
-cd ~/thingsboard
+cd ~/thingsboard-ce-deploy
 ```
 
-Verifique que los archivos estén presentes:
+Verifique el contenido:
 
 ```bash
 ls
 ```
 
-Debe observar algo similar a:
+Debe visualizar algo similar a:
 
-```bash
+```text
 docker-compose.yml
 install-docker.sh
-start-thingsboard.sh
 README.md
 ```
 
-## Paso 2: Dar permisos de ejecución a los scripts
+---
 
-Ejecute:
+# Paso 2. Dar permisos de ejecución
 
 ```bash
 chmod +x install-docker.sh
-chmod +x start-thingsboard.sh
 ```
 
-Esto permite que los scripts puedan ejecutarse directamente desde la terminal.
+---
 
-## Paso 3: Instalar o validar Docker
+# Paso 3. Instalar o validar Docker
 
 Ejecute:
 
@@ -110,303 +98,256 @@ Ejecute:
 ./install-docker.sh
 ```
 
-El script hará una de estas dos acciones:
-
-1. Si Docker ya está instalado, validará su versión y el estado del servicio.
-2. Si Docker no está instalado, realizará la instalación completa.
-
-Al finalizar, debería ver una validación similar a:
-
-```bash
-Docker fue instalado correctamente
-```
-
-También puede validar manualmente con:
+Al finalizar, puede verificar la instalación con:
 
 ```bash
 docker --version
 docker compose version
 ```
 
-## Paso 4: Levantar ThingsBoard PE
+---
 
-Una vez Docker esté instalado, ejecute:
+# Paso 4. Validar el archivo Docker Compose
 
-```bash
-./start-thingsboard.sh
-```
-
-Este script realizará la instalación inicial de ThingsBoard PE con:
-
-```bash
-docker compose run --rm -e INSTALL_TB=true thingsboard-pe
-```
-
-Luego levantará los servicios en segundo plano con:
-
-```bash
-docker compose up -d
-```
-
-Al finalizar, mostrará el estado de los contenedores con:
-
-```bash
-docker compose ps
-```
-
-## Paso 5: Verificar el estado de los contenedores
-
-Para consultar el estado de los servicios en cualquier momento, ejecute:
-
-```bash
-docker compose ps
-```
-
-Para ver los logs generales:
-
-```bash
-docker compose logs -f
-```
-
-Para ver los logs específicos del servicio de ThingsBoard PE:
-
-```bash
-docker compose logs -f thingsboard-pe
-```
-
-## Paso 6: Ingresar a ThingsBoard desde el navegador
-
-Una vez los servicios estén levantados correctamente, abra ThingsBoard desde un navegador web.
-
-Si está trabajando directamente en la máquina donde se desplegó ThingsBoard, puede ingresar a:
-
-```bash
-http://localhost:8080
-```
-
-Si está trabajando en un servidor remoto, debe ingresar usando la dirección IP pública o el dominio configurado:
-
-```bash
-http://IP_DEL_SERVIDOR:8080
-```
-
-Ejemplo:
-
-```bash
-http://192.168.1.100:8080
-```
-
-O, si tiene un dominio configurado:
-
-```bash
-http://iot.midominio.com:8080
-```
-
-Una vez cargue la página de inicio de sesión de ThingsBoard, utilice las siguientes credenciales de administrador del sistema:
-
-| Rol                  | Email                      | Contraseña | 
-| -------------------- | -------------------------- | ---------- | 
-| System Administrator | `sysadmin@thingsboard.org` | `sysadmin` |
-
-Después de ingresar, se recomienda cambiar la contraseña por seguridad, especialmente si el servidor estará expuesto a internet.
-
-Para cambiar la contraseña:
-
-1. Ingrese con el usuario `sysadmin@thingsboard.org`.
-2. Vaya al perfil de usuario.
-3. Seleccione la opción de cambio de contraseña.
-4. Defina una nueva contraseña segura.
-
-> Nota: si ThingsBoard fue configurado detrás de un proxy inverso con HTTPS, el acceso se realizará usando el dominio configurado, por ejemplo:
-
-```bash
-https://iot.midominio.com
-```
-
-
-## Comandos útiles
-
-### Detener los servicios
-
-```bash
-docker compose down
-```
-
-### Levantar nuevamente los servicios
-
-```bash
-docker compose up -d
-```
-
-### Reiniciar los servicios
-
-```bash
-docker compose restart
-```
-
-### Ver servicios definidos en el archivo Compose
-
-```bash
-docker compose config --services
-```
-
-### Validar el archivo `docker-compose.yml`
+Antes de iniciar los servicios, valide que el archivo no tenga errores de sintaxis:
 
 ```bash
 docker compose config
 ```
 
-## Consideraciones importantes
-
-La primera ejecución de:
+También puede listar los servicios disponibles:
 
 ```bash
-docker compose run --rm -e INSTALL_TB=true thingsboard-pe
+docker compose config --services
 ```
 
-debe realizarse para inicializar ThingsBoard PE.
+La salida debe ser similar a:
 
-Después de esa primera instalación, normalmente solo será necesario levantar los servicios con:
+```text
+postgres
+kafka
+thingsboard-ce
+```
+
+---
+
+# Paso 5. Iniciar ThingsBoard CE
+
+Desde la misma carpeta donde se encuentra el archivo `docker-compose.yml`, ejecute el siguiente comando para inicializar el esquema de la base de datos y los activos del sistema.:
+
+```bash
+docker compose run --rm -e INSTALL_TB=true thingsboard-ce
+```
+Luego, ejecuta el siguiente comando para inicializar todos los contenedores:
 
 ```bash
 docker compose up -d
 ```
 
-No obstante, si se elimina la base de datos, los volúmenes o se realiza una reinstalación completa, puede ser necesario ejecutar nuevamente el comando de instalación inicial.
+Durante la primera ejecución Docker descargará automáticamente las imágenes necesarias y creará los volúmenes persistentes.
 
-## Ejecución sin `sudo`
+Además, ThingsBoard inicializará automáticamente la base de datos.
 
-Dependiendo de la configuración del sistema, es posible que el usuario no tenga permisos para ejecutar Docker sin `sudo`.
+> **Nota:** la primera inicialización puede tardar entre 2 y 5 minutos dependiendo de las características del servidor.
 
-Si aparece un error de permisos como:
+---
 
-```bash
-permission denied while trying to connect to the Docker daemon socket
-```
+# Paso 6. Verificar el estado de los servicios
 
-puede agregar el usuario actual al grupo `docker`:
+Para verificar que todos los contenedores estén ejecutándose:
 
 ```bash
-sudo usermod -aG docker $USER
+docker compose ps
 ```
 
-Luego cierre sesión y vuelva a ingresar, o ejecute:
+Debería observar tres servicios activos:
+
+* PostgreSQL
+* Kafka
+* ThingsBoard CE
+
+---
+
+# Paso 7. Revisar los registros (Logs)
+
+Si desea verificar el proceso de arranque:
 
 ```bash
-newgrp docker
+docker compose logs -f
 ```
 
-Docker documenta este paso como una configuración posterior opcional para permitir el uso de Docker como usuario no root.
-
-## Errores comunes
-
-### Error: Docker no está instalado
-
-Mensaje posible:
+Para visualizar únicamente los registros de ThingsBoard:
 
 ```bash
-ERROR: Docker no está instalado.
-Ejecuta primero: ./install-docker.sh
+docker compose logs -f thingsboard-ce
 ```
 
-Solución:
+Espere hasta observar mensajes indicando que el servidor ha iniciado correctamente.
+
+---
+
+# Paso 8. Acceder a ThingsBoard
+
+Una vez el servicio haya iniciado, abra un navegador web.
+
+## Si trabaja localmente
+
+```
+http://localhost:8080
+```
+
+## Si trabaja sobre un servidor remoto
+
+```
+http://IP_DEL_SERVIDOR:8080
+```
+
+Ejemplo:
+
+```
+http://192.168.1.50:8080
+```
+
+Si posteriormente configura HTTPS mediante un proxy inverso (Nginx, Apache, etc.), el acceso será:
+
+```
+https://su-dominio.com
+```
+
+---
+
+# Credenciales iniciales
+
+En una instalación limpia de ThingsBoard Community Edition, utilice las siguientes credenciales:
+
+| Rol                  | Usuario                    | Contraseña |
+| -------------------- | -------------------------- | ---------- |
+| System Administrator | `sysadmin@thingsboard.org` | `sysadmin` |
+
+Después del primer inicio de sesión se recomienda cambiar la contraseña del administrador.
+
+---
+
+# Comandos útiles
+
+## Ver estado de los servicios
 
 ```bash
-./install-docker.sh
+docker compose ps
 ```
 
-### Error: No se encontró `docker-compose.yml`
+---
 
-Mensaje posible:
+## Ver todos los logs
 
 ```bash
-ERROR: No se encontró el archivo docker-compose.yml
+docker compose logs -f
 ```
 
-Solución:
+---
 
-Verifique que el archivo `docker-compose.yml` esté en la misma carpeta que el script `start-thingsboard.sh`.
-
-Puede validarlo con:
+## Ver únicamente los logs de ThingsBoard
 
 ```bash
-ls
+docker compose logs -f thingsboard-ce
 ```
 
-### Error: No se encontró el servicio `thingsboard-pe`
+---
 
-Mensaje posible:
+## Detener los servicios
 
 ```bash
-ERROR: No se encontró el servicio 'thingsboard-pe' en docker-compose.yml
+docker compose down
 ```
 
-Solución:
+---
 
-Abra el archivo `docker-compose.yml` y verifique que exista un servicio llamado exactamente:
-
-```yaml
-services:
-  thingsboard-pe:
-```
-
-El nombre debe coincidir con el usado por el script.
-
-### Error: Docker Compose no está disponible
-
-Mensaje posible:
+## Iniciar nuevamente
 
 ```bash
-docker: 'compose' is not a docker command
+docker compose up -d
 ```
 
-Solución:
+---
 
-Instale el plugin de Docker Compose:
+## Reiniciar únicamente ThingsBoard
 
 ```bash
-sudo apt update
-sudo apt install -y docker-compose-plugin
+docker compose restart thingsboard-ce
 ```
 
-Luego valide:
+---
+
+## Actualizar las imágenes
 
 ```bash
-docker compose version
+docker compose pull
+docker compose up -d
 ```
 
-### Error: El servicio Docker no está activo
+---
 
-Solución:
+## Validar la configuración
 
 ```bash
-sudo systemctl start docker
-sudo systemctl enable docker
+docker compose config
 ```
 
-Luego valide:
+---
+
+## Listar los servicios
 
 ```bash
-systemctl status docker
+docker compose config --services
 ```
 
-Docker permite configurar el servicio para iniciar automáticamente con systemd durante el arranque del sistema.
+---
 
-## Recomendación de ejecución completa
+# Ejecución completa
 
-Para una instalación desde cero, ejecute los comandos en este orden:
+Una instalación desde cero puede realizarse ejecutando los siguientes comandos:
 
 ```bash
 chmod +x install-docker.sh
-chmod +x start-thingsboard.sh
 
 ./install-docker.sh
-./start-thingsboard.sh
+
+docker compose config
+
+docker compose run --rm -e INSTALL_TB=true thingsboard-ce
+
+docker compose up -d
+
+docker compose ps
 ```
 
-## Notas finales
+Una vez iniciado el servicio, acceda desde el navegador:
 
-* No es necesario acceder a una carpeta llamada `thingsboard-deploy-template`.
-* Los scripts deben estar al mismo nivel que el archivo `docker-compose.yml`.
-* El despliegue utiliza Docker Compose V2, por lo que el comando correcto es `docker compose`, no `docker-compose`.
-* Si se trabaja en un servidor remoto, asegúrese de que los puertos requeridos por ThingsBoard estén habilitados en el firewall del sistema y en las reglas de red del proveedor cloud.
+```
+http://localhost:8080
+```
+
+o
+
+```
+http://IP_DEL_SERVIDOR:8080
+```
+
+Inicie sesión utilizando:
+
+```
+Usuario:    sysadmin@thingsboard.org
+Contraseña: sysadmin
+```
+
+---
+
+
+# Consideraciones importantes
+
+* No es necesario acceder a ninguna carpeta adicional para ejecutar los comandos.
+* El archivo `docker-compose.yml` debe estar en el mismo directorio donde se ejecutan los comandos.
+* Docker Compose V2 utiliza el comando `docker compose` y no `docker-compose`.
+* Durante el primer inicio, ThingsBoard inicializa automáticamente la base de datos; este proceso puede tardar varios minutos.
+* Los datos de PostgreSQL y Kafka permanecen almacenados en los volúmenes Docker definidos en el archivo `docker-compose.yml`, incluso si los contenedores son detenidos o reiniciados.
+* Si el servidor estará expuesto a Internet, se recomienda configurar HTTPS mediante un proxy inverso como Nginx y utilizar un certificado SSL emitido por Let's Encrypt.
